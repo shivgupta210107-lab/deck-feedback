@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mishti </title>
+    <style>
+        /* BASE STYLES */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffe6fa; 
+            background-image: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* CONFETTI CANVAS (Hidden by default) */
+        #confetti-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5; /* Behind the text but above background */
+            display: none;
+        }
+
+        /* MAIN CARD */
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            border: 2px solid #fff0f5;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            min-height: 80px; 
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        /* BUTTONS */
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            height: 60px; 
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 77, 109, 0.4);
+            z-index: 20;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            background-color: #d63353;
+        }
+
+        #noBtn {
+            background-color: #e0e0e0;
+            color: #555;
+            position: relative; 
+            z-index: 20;
+        }
+
+        /* SUCCESS MESSAGE */
+        #success-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 30;
+            width: 100%;
+        }
+
+        .big-message {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #ff0055;
+            text-shadow: 4px 4px 0px white;
+            margin-bottom: 20px;
+            font-family: 'Arial Black', sans-serif;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container" id="main-card">
+        <h1 id="question-text"></h1>
+        <div class="buttons">
+            <button id="yesBtn">Yes! </button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="success-container">
+        <h1 class="big-message">YAYYYY</h1>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const question = "Will you be my Valentine Mishti Kapoor?";
+
+        // --- ELEMENTS ---
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const mainCard = document.getElementById('main-card');
+        const successContainer = document.getElementById('success-container');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+
+        // --- 1. TYPING EFFECT ---
+        let i = 0;
+        function typeWriter() {
+            if (i < question.length) {
+                document.getElementById("question-text").innerHTML += question.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        typeWriter();
+
+        // --- 2. RUNAWAY NO BUTTON ---
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+            
+            noBtn.style.position = 'fixed'; 
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            
+            noBtn.style.backgroundColor = "#ffe6e6";
+            noBtn.style.color = "red";
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton); 
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNoButton(); }); 
+        noBtn.addEventListener('click', handleSuccess); // Fail-safe
+
+        // --- 3. SUCCESS HANDLER ---
+        function handleSuccess() {
+            mainCard.style.display = 'none';
+            successContainer.style.display = 'block';
+            startConfetti();
+        }
+        yesBtn.addEventListener('click', handleSuccess);
+
+        // --- 4. CONFETTI LOGIC ---
+        function startConfetti() {
+            confettiCanvas.style.display = 'block';
+            const ctx = confettiCanvas.getContext('2d');
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+
+            const pieces = [];
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#ff4d6d'];
+
+            for (let i = 0; i < 300; i++) {
+                pieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    rotation: Math.random() * 360,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 10 + 5,
+                    speed: Math.random() * 5 + 2,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                
+                pieces.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+
+                    p.y += p.speed;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y > confettiCanvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * confettiCanvas.width;
+                    }
+                });
+                
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
